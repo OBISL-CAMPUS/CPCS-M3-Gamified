@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OBISL Gamified Learning | CPCS-M03: Psychological Theories for Business Industry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #020617;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.lang-si, body.lang-si * {
+      font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.42;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      height: 56px;
+      min-height: 56px;
+      background: rgba(15, 23, 42, 0.94);
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+      z-index: 20;
+    }
+    .brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-badge {
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      color: #020617;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .module-code {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill-btn {
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { border-color: #64748b; color: #ffffff; }
+    .badge-btn-unlocked {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #34d399;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+      animation: pulseBadge 1.8s infinite;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.75); }
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .lang-opt {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-opt.active { background: #10b981; color: #020617; }
+
+    .mobile-stage-bar {
+      height: 44px;
+      min-height: 44px;
+      background: #0b1120;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 6px;
+    }
+    .stage-pill {
+      flex: 1;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .stage-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .stage-pill.cleared { border-color: #10b981; color: #34d399; }
+
+    .cockpit {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .canvas-zone {
+      position: relative;
+      width: 100%;
+      height: 40dvh;
+      min-height: 220px;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      border-bottom: 1px solid #1e293b;
+      overflow: hidden;
+    }
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.80);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 10;
+    }
+    .start-overlay.hidden { display: none; }
+    .start-btn {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #020617;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s;
+    }
+    .start-btn:hover { transform: translateY(-1px); }
+
+    .panel-zone {
+      flex: 1;
+      height: calc(60dvh - 144px);
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #020617;
+    }
+    .desktop-nav { display: none; }
+
+    .card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+    .mission-text { font-size: 12.5px; color: #e2e8f0; line-height: 1.45; }
+    .controls-box { display: flex; flex-direction: column; gap: 8px; }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    input[type="range"] { width: 100%; accent-color: #10b981; cursor: pointer; }
+
+    .polarity-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid #10b981;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .polarity-btn.deflect {
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.15);
+      color: #fb7185;
+    }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .action-btn:hover { border-color: #38bdf8; }
+    .action-btn.selected {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #ffffff;
+    }
+    .feedback-pill {
+      font-size: 11.5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .vault-card {
+      border: 1px solid #334155;
+      border-radius: 14px;
+      background: #0b1120;
+      overflow: hidden;
+    }
+    .vault-card.unlocked {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(6, 78, 59, 0.18);
+    }
+    .vault-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #f8fafc;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+    .vault-body {
+      padding: 0 12px 12px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vault-body.open { display: flex; }
+    .vault-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+    .vault-tag.locked { background: rgba(100, 116, 139, 0.2); color: #94a3b8; }
+
+    .bottom-footer {
+      height: 44px;
+      min-height: 44px;
+      background: #0b1120;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    @media (min-width: 900px) {
+      .mobile-stage-bar { display: none; }
+      .cockpit { flex-direction: row; height: calc(100dvh - 100px); }
+      .canvas-zone {
+        width: 58%;
+        height: 100%;
+        border-bottom: none;
+        border-right: 1px solid #1e293b;
+      }
+      .panel-zone {
+        width: 42%;
+        height: 100%;
+        padding: 16px 18px;
+        gap: 12px;
+      }
+      .desktop-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #0f172a;
+      border: 1px solid #10b981;
+      border-radius: 20px;
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .student-input {
+      width: 100%;
+      margin: 12px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+    @media print {
+      body, html { background: #ffffff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; }
+      .app-shell { display: none !important; }
+      .modal-backdrop { position: static !important; display: block !important; background: #ffffff !important; padding: 0 !important; }
+      .modal-card { background: #ffffff !important; color: #0f172a !important; border: 2px solid #1b365d !important; box-shadow: none !important; margin: 0 auto !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-badge" id="uiBrandBadge">OBISL Gamified Learning</span>
+        <span class="module-code" id="uiModuleCode">CPCS-M03</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="btnSound">🔊 SFX</button>
+        <button type="button" class="pill-btn" id="btnMastery">🏆 0/4</button>
+        <div class="lang-toggle">
+          <button type="button" class="lang-opt active" id="btnLangEn">ENG</button>
+          <button type="button" class="lang-opt" id="btnLangSi">සිංහල</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="mobile-stage-bar" id="mobileStageBar"></div>
+
+    <div class="cockpit">
+      <div class="canvas-zone" id="canvasZone">
+        <canvas id="gameCanvas"></canvas>
+        <div class="start-overlay" id="startOverlay">
+          <div style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:0.08em;text-transform:uppercase;" id="overlayTag">STAGE 1</div>
+          <h2 style="font-size:20px;font-weight:800;color:#ffffff;margin-top:6px;" id="overlayTitle">Quantum Contingency Catcher</h2>
+          <p style="font-size:13px;color:#cbd5e1;max-width:400px;margin-top:8px;line-height:1.45;" id="overlayDesc"></p>
+          <button type="button" class="start-btn" id="btnStartActivity">▶ Start Activity</button>
+        </div>
+      </div>
+
+      <aside class="panel-zone">
+        <div class="desktop-nav" id="desktopStageBar"></div>
+
+        <div class="card">
+          <div class="card-title" id="uiMissionTitle">Mission Briefing</div>
+          <p class="mission-text" id="uiMissionText"></p>
+        </div>
+
+        <div class="card" id="controlsCard">
+          <div class="card-title" id="uiControlsTitle">Tactile Controls</div>
+          <div class="controls-box" id="uiControlsContainer"></div>
+        </div>
+
+        <div class="vault-card" id="vaultCard">
+          <button type="button" class="vault-header" id="btnVaultToggle">
+            <span id="uiVaultTitle">Theory Vault</span>
+            <span class="vault-tag locked" id="uiVaultStatus">LOCKED</span>
+          </button>
+          <div class="vault-body" id="uiVaultBody"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="bottom-footer">
+      <span id="uiFooterText">OBISL Campus | Concept by Michael Ranuka Gamage | CPCS — Business Psychology</span>
+      <span id="uiXpText" style="font-weight:800;color:#10b981;">XP: 0</span>
+    </footer>
+  </div>
+
+  <!-- Mastery Badge Modal -->
+  <div class="modal-backdrop" id="masteryModal">
+    <div class="modal-card">
+      <svg viewBox="0 0 240 160" style="width:180px;height:120px;margin:0 auto 10px;display:block;">
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FDE68A" />
+            <stop offset="50%" stop-color="#F59E0B" />
+            <stop offset="100%" stop-color="#B45309" />
+          </linearGradient>
+        </defs>
+        <polygon points="120,10 205,40 190,122 120,152 50,122 35,40" fill="#1B365D" stroke="url(#goldGrad)" stroke-width="5" />
+        <circle cx="120" cy="74" r="34" fill="none" stroke="#10B981" stroke-width="3" />
+        <text x="120" y="69" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="800">OBISL</text>
+        <text x="120" y="85" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">CPCS-M03</text>
+        <text x="120" y="128" text-anchor="middle" fill="#34D399" font-size="9.5" font-weight="800">TRI-LENS MASTER</text>
+      </svg>
+      <h2 style="font-size:20px;font-weight:800;color:#10b981;" id="modalTitle">OBISL Official Digital Mastery Badge</h2>
+      <p style="font-size:13px;color:#cbd5e1;margin-top:6px;" id="modalDesc"></p>
+      <input type="text" class="student-input" id="studentNameInput" placeholder="Enter Student Name" />
+      <div style="font-size:14px;font-weight:800;color:#f59e0b;margin-top:4px;" id="certStudentDisplay"></div>
+      <p style="font-size:11.5px;color:#94a3b8;margin-top:10px;line-height:1.45;" id="modalSignoff">
+        Certified by Michael Ranuka Gamage, Director — Ocean Bridge International (OBISL)
+      </p>
+      <div class="modal-actions no-print">
+        <button type="button" class="start-btn" style="margin-top:0;" id="btnPrintBadge">Save Badge PDF</button>
+        <button type="button" class="pill-btn" id="btnCloseModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Top-level State & I18N (Zero TDZ errors)
+    let lang = 'en';
+    let currentStage = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let canvasW = 600;
+    let canvasH = 400;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let animFrameId = null;
+
+    const unlocked = [false, false, false, false];
+    const vaultOpen = [false, false, false, false];
+    const stageStarted = [false, false, false, false];
+    let totalXP = 0;
+    let particles = [];
+    let popups = [];
+    let shakeFrames = 0;
+
+    // Stage 1: Quantum Contingency Catcher (Arcade Shield + Polarity Switch)
+    let s1ShieldX = 300;
+    let s1Polarity = 'REINFORCE'; // 'REINFORCE' (+) vs 'DEFLECT' (x)
+    let s1Drops = [];
+    let s1Score = 0;
+    let s1Goal = 6;
+    let s1SpawnTimer = 0;
+    let s1ItemIdx = 0;
+
+    // Stage 2: Cognitive Laser Prism Focus (System-2 Beam Alignment)
+    let s2Prisms = { preMortem: 20, baseRate: 25, abcFilter: 30 };
+    let s2LockFrames = 0;
+
+    // Stage 3: Neural Trust Conduit (Live Bezier Wire-Routing Puzzle, Zero Numbers)
+    let s3WiredChain = []; // indices of nodes connected in order from INPUT (0..3)
+    let s3FeedbackMsg = '';
+    let s3PulseT = 0;
+    let s3HoverPos = { x: 0, y: 0 };
+    let s3DraggingWire = false;
+    const s3NodeLayout = [
+      { id: 0, rx: 0.34, ry: 0.28 },
+      { id: 1, rx: 0.62, ry: 0.28 },
+      { id: 2, rx: 0.36, ry: 0.72 },
+      { id: 3, rx: 0.66, ry: 0.72 }
+    ];
+
+    // Stage 4: ApexNova-SwiftRoute 90-Day Merger Defense
+    let s4SelectedActions = [];
+    let s4Day = 1;
+
+    const I18N = {
+      en: {
+        brand: 'OBISL Gamified Learning',
+        moduleCode: 'CPCS-M03: Business Psychology',
+        startBtn: '▶ Start Activity',
+        locked: 'LOCKED',
+        unlocked: 'UNLOCKED',
+        missionTitle: 'Mission Briefing',
+        controlsTitle: 'Tactile Controls',
+        vaultTitle: 'Theory Vault',
+        footer: 'OBISL Campus | Concept by Michael Ranuka Gamage | CPCS — Business Psychology',
+        modalTitle: 'OBISL Official Digital Mastery Badge',
+        modalDesc: 'You mastered all 4 psychological frameworks of Module 03 (Behavioural, Cognitive, Humanistic, and Tri-Lens Architecture).',
+        modalSignoff: 'Signed: Michael Ranuka Gamage, Director — Ocean Bridge International (OBISL)',
+        savePdf: 'Save Badge PDF',
+        close: 'Close',
+        namePlaceholder: 'Enter Student Name',
+        stages: [
+          {
+            pill: '1. Catcher',
+            tag: 'STAGE 1 • BEHAVIOURAL ARCADE',
+            title: 'Quantum Contingency Catcher',
+            desc: 'Move the Magnetic Shield across the arena. Switch polarity between Emerald (+) to catch adaptive Reinforcement and Rose (×) to deflect Punishment/Scallop traps!',
+            mission: 'Score 6/6: Catch Adaptive Reinforcers with EMERALD (+) and deflect Punitive/Scallop Traps with ROSE (×). Move with mouse/touch or Left/Right.',
+            btnReinforce: '⚡ POLARITY: EMERALD (+) CATCH REINFORCEMENT',
+            btnDeflect: '🛡️ POLARITY: ROSE (×) DEFLECT PUNISHMENT',
+            drops: [
+              { text: 'Variable-Ratio Praise', type: 'REINFORCE' },
+              { text: 'Public Reprimand', type: 'DEFLECT' },
+              { text: 'Remove Red Tape', type: 'REINFORCE' },
+              { text: 'Commission Clawback', type: 'DEFLECT' },
+              { text: 'Ethical Role Model', type: 'REINFORCE' },
+              { text: 'Annual Fixed Bonus', type: 'DEFLECT' }
+            ],
+            vault: {
+              takeaway: 'Skinner’s Operant Conditioning shows Positive & Negative Reinforcement build durable habits, whereas Punishment breeds fear. Variable-Ratio schedules outperform Fixed-Interval bonuses (Scallop Effect). Bandura’s Social Learning proves employees mirror what leaders reward.',
+              example: 'OBISL Case: Replacing public reprimands in a 3,200-operator South Asian garment plant with team-based Positive Reinforcement cut absenteeism from 14% to 5.8%.'
+            }
+          },
+          {
+            pill: '2. Beam',
+            tag: 'STAGE 2 • COGNITIVE LASER FOCUS',
+            title: 'System-2 Bias Deflector',
+            desc: 'System-1 biases (Confirmation, Anchoring, Sunk Cost) are bending the executive decision beam off-target! Tune the 3 Cognitive Prisms to lock the laser onto the Emerald Capital Gate.',
+            mission: 'Align all 3 Cognitive Prisms so the live beam hits >= 85% accuracy on the Emerald Capital Gate and holds lock.',
+            sliders: {
+              preMortem: 'Prism A: Pre-Mortem Lens (Target ~80%)',
+              baseRate: 'Prism B: Base-Rate Mirror (Target ~75%)',
+              abcFilter: 'Prism C: Ellis ABC Filter (Target ~85%)'
+            },
+            vault: {
+              takeaway: 'Ellis’s ABC Model separates Activating Events (A) from catastrophic Beliefs (B). Kahneman & Tversky’s Dual-Process Theory warns that System 1 triggers Confirmation Bias, Anchoring, and Sunk Cost Fallacy under Bounded Rationality.',
+              example: 'OBISL Case: An Asia-Pacific bank cut non-performing loans by 22% using Pre-mortem reviews and anonymous risk anchors to interrupt System-1 bias.'
+            }
+          },
+          {
+            pill: '3. Circuit',
+            tag: 'STAGE 3 • HUMANISTIC NEURAL CIRCUIT',
+            title: 'Chrono-Lock Counseling Circuit',
+            desc: 'Route a live glowing energy wire from DEFENSIVE INPUT through the 4 unnumbered psychological nodes in true therapeutic order to reach INTRINSIC GROWTH!',
+            mission: 'Drag or tap nodes in order to wire the Neural Trust Conduit! Wrong connections bounce off the Defense Shield.',
+            steps: [
+              'Unconditional Positive Regard (Rogers)',
+              'Congruence & Empathic Listening',
+              'Separate Event (A) from Belief (B)',
+              'Restore SDT Autonomy & Mastery'
+            ],
+            hintWrong: 'Circuit blocked: Lower psychological defenses with Rogers’s Core Conditions before attempting Cognitive ABC or SDT autonomy!',
+            hintRight: 'Circuit energized! Empathy & Safety → Congruence → ABC Reframing → SDT Intrinsic Motivation.',
+            vault: {
+              takeaway: 'Rogers’s Person-Centered Approach (Congruence, Empathy, Unconditional Positive Regard) lowers defenses before cognitive reframing. Deci & Ryan’s SDT sustains intrinsic motivation via Autonomy, Competence, and Relatedness—avoiding the Overjustification Effect.',
+              example: 'OBISL Case: A 110-employee SaaS SME ended hourly surveillance and restored SDT Autonomy, lifting Sprint Velocity by 28% and eNPS from +8 to +46.'
+            }
+          },
+          {
+            pill: '4. Merger',
+            tag: 'STAGE 4 • TRI-LENS MERGER DEFENSE',
+            title: 'ApexNova × SwiftRoute Turnaround',
+            desc: 'Colombo Merger Crisis! Deploy 3 Tri-Lens countermeasures before Day 90 to turn all 3 KPI rings Emerald (Cross-Sell >=20%, Retention >=88%, Safety >=80%).',
+            mission: 'Select 3 interventions to stabilize the 90-Day Colombo Merger without triggering Overjustification or attrition.',
+            actions: [
+              { id: 'clawback', label: 'Scrap Clawbacks + Joint Cross-Sell Bonus', dx: 10, dr: 6, ds: 8 },
+              { id: 'shadow', label: 'Paired Legacy–Tech Client Shadow Teams', dx: 9, dr: 8, ds: 12 },
+              { id: 'charter', label: 'Confidential Counseling & Safety Charter', dx: 2, dr: 10, ds: 26 },
+              { id: 'biometric', label: '8:00 AM Biometrics Across R&D', dx: -4, dr: -15, ds: -20 },
+              { id: 'annual', label: 'Annual Fixed-Interval Bonus Only', dx: -2, dr: -4, ds: -6 }
+            ],
+            vault: {
+              takeaway: 'Tri-Lens Integration unites Behavioural contingencies, Cognitive debiasing/self-efficacy, and Humanistic SDT safety. Structural Ambidexterity lets core freight and AI R&D keep distinct rhythms while collaborating.',
+              example: 'OBISL Case: CEO Nimal Perera’s 90-day ApexNova–SwiftRoute turnaround prioritizes removing structural clawbacks, pairing client teams, and protecting counseling confidentiality.'
+            }
+          }
+        ]
+      },
+      si: {
+        brand: 'OBISL ක්‍රීඩාමය ඉගෙනුම',
+        moduleCode: 'CPCS-M03: ව්‍යාපාර මනෝවිද්‍යාව',
+        startBtn: '▶ ක්‍රියාකාරකම අරඹන්න',
+        locked: 'අගුළු දමා ඇත',
+        unlocked: 'විවෘතයි',
+        missionTitle: 'මෙහෙයුම් උපදෙස්',
+        controlsTitle: 'පාලන පුවරුව',
+        vaultTitle: 'න්‍යාය සුරක්ෂිතාගාරය',
+        footer: 'OBISL කැම්පස් | සංකල්පය: මයිකල් රනුක ගමගේ | CPCS — ව්‍යාපාර මනෝවිද්‍යාව',
+        modalTitle: 'OBISL නිල ඩිජිටල් නිපුණතා ලාංඡනය',
+        modalDesc: 'ඔබ මොඩියුල 03 හි ප්‍රධාන මනෝවිද්‍යාත්මක රාමු 4ම සාර්ථකව ජය ගත්තේය.',
+        modalSignoff: 'අත්සන: මයිකල් රනුක ගමගේ, අධ්‍යක්ෂ — Ocean Bridge International (OBISL)',
+        savePdf: 'PDF ලෙස සුරකින්න',
+        close: 'වසන්න',
+        namePlaceholder: 'ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න',
+        stages: [
+          {
+            pill: '1. පලිහ',
+            tag: 'අදියර 1 • චර්යාවාදී ක්‍රීඩාව',
+            title: 'ප්‍රතිවිපාක චුම්භක පලිහ',
+            desc: 'පලිහ චලනය කරමින් ධනාත්මක ප්‍රබලන අල්ලා ගන්න (+) සහ දඬුවම් / ස්කැලොප් උගුල් හරවා යවන්න (×)!',
+            mission: 'ලකුණු 6/6 ලබා ගන්න: හරිත (+) මගින් ප්‍රබලන අල්ලන්න; රතු (×) මගින් දඬුවම් හරවා යවන්න.',
+            btnReinforce: '⚡ ධ්‍රැවීයතාව: හරිත (+) ප්‍රබලන අල්ලන්න',
+            btnDeflect: '🛡️ ධ්‍රැවීයතාව: රතු (×) දඬුවම් හරවා යවන්න',
+            drops: [
+              { text: 'විචල්‍ය-අනුපාත ඇගයීම', type: 'REINFORCE' },
+              { text: 'ප්‍රසිද්ධියේ දෝෂාරෝපණය', type: 'DEFLECT' },
+              { text: 'නීති ලිහිල් කිරීම', type: 'REINFORCE' },
+              { text: 'කොමිස් කපා හැරීම', type: 'DEFLECT' },
+              { text: 'නායකත්ව ආදර්ශනය', type: 'REINFORCE' },
+              { text: 'වාර්ෂික ස්ථාවර ප්‍රසාදය', type: 'DEFLECT' }
+            ],
+            vault: {
+              takeaway: 'ස්කිනර්ගේ ක්‍රියාකාරී ආරෝපණයට අනුව ධනාත්මක හා සෘණාත්මක ප්‍රබලනය පුරුදු ගොඩනඟන අතර දඬුවම බිය ඇති කරයි. විචල්‍ය-අනුපාත උපලේඛන ස්කැලොප් ආචරණය වළක්වයි.',
+              example: 'OBISL උදාහරණය: දකුණු ආසියානු ඇඟලුම් කම්හලක ප්‍රසිද්ධ දෝෂාරෝපණ වෙනුවට ධනාත්මක ප්‍රබලනය යෙදීමෙන් නොපැමිණීම 14% සිට 5.8% දක්වා අඩු විය.'
+            }
+          },
+          {
+            pill: '2. කිරණය',
+            tag: 'අදියර 2 • ප්‍රජානන ලේසර් පාලනය',
+            title: 'පද්ධති 2 පක්ෂග්‍රාහීත්ව පෙරහන',
+            desc: 'පද්ධති 1 පක්ෂග්‍රාහීත්වයන් විධායක තීරණ කිරණය වෙනතකට හරවයි! කිරණය හරිත ඉලක්කයට යොමු කිරීමට ප්‍රිස්ම 3 සකසන්න.',
+            mission: 'ලේසර් කිරණය >= 85% නිරවද්‍යතාවයෙන් හරිත ඉලක්කය මත රඳවා තබා ගැනීමට ප්‍රිස්ම 3 සකසන්න.',
+            sliders: {
+              preMortem: 'ප්‍රිස්ම A: Pre-Mortem කාචය (~80%)',
+              baseRate: 'ප්‍රිස්ම B: මූලික අනුපාත දර්පණය (~75%)',
+              abcFilter: 'ප්‍රිස්ම C: එලිස් ABC පෙරහන (~85%)'
+            },
+            vault: {
+              takeaway: 'එලිස්ගේ ABC ආකෘතිය සක්‍රියකාරී සිදුවීම් (A) විනාශකාරී විශ්වාසවලින් (B) වෙන් කරයි. කානමන්ගේ පද්ධති 1 තහවුරු කිරීමේ පක්ෂග්‍රාහීත්වය හා ගිලුණු පිරිවැය මිථ්‍යාව ඇති කරයි.',
+              example: 'OBISL උදාහරණය: ආසියා-පැසිෆික් බැංකුවක් Pre-mortem සමාලෝචන මගින් අක්‍රිය ණය 22%කින් අඩු කළේය.'
+            }
+          },
+          {
+            pill: '3. පරිපථය',
+            tag: 'අදියර 3 • මානවවාදී ස්නායු පරිපථය',
+            title: 'විශ්වාසනීය උපදේශන පරිපථය',
+            desc: 'ආරක්ෂක ආදානයේ සිට අංක නොමැති මනෝවිද්‍යාත්මක නෝඩ් 4 හරහා සජීවී විදුලි රැහැනක් නිවැරදි චිකිත්සක අනුපිළිවෙලට සම්බන්ධ කරන්න!',
+            mission: 'නිවැරදි නෝඩ් එකින් එක තට්ටු කර හෝ ඇද සම්බන්ධ කරන්න. වැරදි සම්බන්ධතා ආරක්ෂක පලිහෙන් ආපසු හැරේ.',
+            steps: [
+              'කොන්දේසි විරහිත ධනාත්මක සැලකීම (රොජර්ස්)',
+              'අව්‍යාජභාවය සහ සහකම්පනීය සවන්දීම',
+              'සිදුවීම (A) විශ්වාසයෙන් (B) වෙන් කිරීම',
+              'SDT ස්වාධීනත්වය සහ නිපුණතාව යළි පිහිටුවීම'
+            ],
+            hintWrong: 'පරිපථය අවහිරයි: ප්‍රජානන ABC හෝ SDT වලට පෙර රොජර්ස්ගේ සහකම්පනයෙන් ආරක්ෂක බාධක අඩු කරන්න!',
+            hintRight: 'පරිපථය සක්‍රියයි! සහකම්පනය → අව්‍යාජභාවය → ABC ප්‍රතිරාමුගත කිරීම → SDT පෙළඹවීම.',
+            vault: {
+              takeaway: 'පළමුව රොජර්ස්ගේ සහකම්පනය මගින් ආරක්ෂක බාධක අඩු කර, පසුව ABC ප්‍රතිරාමුගත කිරීම යෙදිය යුතුය. SDT මගින් අධි-සාධාරණීකරණ ආචරණය වළක්වයි.',
+              example: 'OBISL උදාහරණය: සේවකයින් 110ක SaaS ආයතනයක් SDT ස්වාධීනත්වය ලබා දීමෙන් Sprint වේගය 28%කින් ඉහළ නැංවීය.'
+            }
+          },
+          {
+            pill: '4. ඒකාබද්ධය',
+            tag: 'අදියර 4 • ත්‍රි-කාච අර්බුද ආරක්ෂණය',
+            title: 'ApexNova × SwiftRoute හැරවුම',
+            desc: 'කොළඹ ඒකාබද්ධ අර්බුදය! දින 90ට පෙර KPI වළලු 3ම හරිත කිරීමට නිවැරදි ත්‍රි-කාච ක්‍රියාමාර්ග 3 යොදවන්න.',
+            mission: 'හරස්-විකුණුම් >=20%, රඳවා ගැනීම >=88%, සහ සුරක්ෂිතතාව >=80% ලබා ගැනීමට ක්‍රියාමාර්ග 3 තෝරන්න.',
+            actions: [
+              { id: 'clawback', label: 'කොමිස් කපා හැරීම් ඉවත් කර ඒකාබද්ධ ප්‍රසාද දීමනා දීම', dx: 10, dr: 6, ds: 8 },
+              { id: 'shadow', label: 'යුගල සාම්ප්‍රදායික-තාක්ෂණික සේවාදායක කණ්ඩායම්', dx: 9, dr: 8, ds: 12 },
+              { id: 'charter', label: 'රහස්‍ය උපදේශන සහ සුරක්ෂිතතා ප්‍රඥප්තිය', dx: 2, dr: 10, ds: 26 },
+              { id: 'biometric', label: 'R&D වෙත පෙ.ව. 8:00 ජෛවමිතික නීති පැනවීම', dx: -4, dr: -15, ds: -20 },
+              { id: 'annual', label: 'වාර්ෂික ස්ථාවර ප්‍රසාද දීමනාව පමණක් තැබීම', dx: -2, dr: -4, ds: -6 }
+            ],
+            vault: {
+              takeaway: 'ත්‍රි-කාච ඒකාබද්ධතාව චර්යාවාදී දිරිදීමනා, ප්‍රජානන ස්වයං-කාර්යක්ෂමතාව සහ මානවවාදී සුරක්ෂිතතාව එකට බද්ධ කරයි.',
+              example: 'OBISL උදාහරණය: ප්‍රධාන විධායක නිමල් පෙරේරාගේ දින 90 හැරවුම් සැලැස්ම ව්‍යුහාත්මක ද්වි-ක්‍රියාකාරීත්වය මත පදනම් වේ.'
+            }
+          }
+        ]
+      }
+    };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function playTone(freq, dur, type = 'sine', vol = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function spawnCelebration(x, y, xpLabel = '+100 XP') {
+      playTone(523.25, 0.12, 'triangle', 0.1);
+      setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.1), 90);
+      setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.12), 180);
+      for (let i = 0; i < 32; i++) {
+        const ang = (Math.PI * 2 * i) / 32;
+        const spd = 1.8 + Math.random() * 4;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          color: i % 2 === 0 ? '#10B981' : '#38BDF8',
+          r: 2.5 + Math.random() * 3.5
+        });
+      }
+      popups.push({ x, y, text: xpLabel, life: 1 });
+    }
+
+    function unlockStage(idx) {
+      if (!unlocked[idx]) {
+        unlocked[idx] = true;
+        vaultOpen[idx] = true;
+        totalXP += 100;
+        spawnCelebration(canvasW / 2, canvasH / 2, '+100 XP');
+        updateUI();
+        if (unlocked.every(Boolean)) {
+          setTimeout(() => {
+            document.getElementById('masteryModal').classList.add('open');
+          }, 950);
+        }
+      }
+    }
+
+    function spawnS1Drop() {
+      const list = I18N[lang].stages[0].drops;
+      const item = list[s1ItemIdx % list.length];
+      s1ItemIdx++;
+      s1Drops.push({
+        text: item.text,
+        type: item.type,
+        x: 80 + Math.random() * Math.max(80, canvasW - 160),
+        y: -20,
+        vy: 1.15 + Math.random() * 0.55
+      });
+    }
+
+    function initStage1() {
+      s1Score = 0;
+      s1Drops = [];
+      s1SpawnTimer = 0;
+      s1ShieldX = canvasW / 2;
+      spawnS1Drop();
+    }
+
+    function resizeCanvas() {
+      const zone = document.getElementById('canvasZone');
+      const rect = zone.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasW = Math.max(300, Math.min(1920, rect.width));
+      canvasH = Math.max(200, Math.min(1080, rect.height));
+      canvas.width = Math.floor(canvasW * dpr);
+      canvas.height = Math.floor(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (s1ShieldX > canvasW) s1ShieldX = canvasW / 2;
+    }
+
+    function getS2Accuracy() {
+      const d1 = Math.abs(s2Prisms.preMortem - 80);
+      const d2 = Math.abs(s2Prisms.baseRate - 75);
+      const d3 = Math.abs(s2Prisms.abcFilter - 85);
+      const err = (d1 + d2 + d3) / 3;
+      return Math.max(0, Math.min(100, Math.round(100 - err * 1.4)));
+    }
+
+    function getS4Metrics() {
+      const acts = I18N[lang].stages[3].actions;
+      let xSell = 4, ret = 73, saf = 36;
+      s4SelectedActions.forEach(id => {
+        const a = acts.find(item => item.id === id);
+        if (a) { xSell += a.dx; ret += a.dr; saf += a.ds; }
+      });
+      return {
+        xSell: Math.max(0, Math.min(35, xSell)),
+        ret: Math.max(30, Math.min(99, ret)),
+        saf: Math.max(10, Math.min(98, saf))
+      };
+    }
+
+    function draw() {
+      ctx.save();
+      if (shakeFrames > 0) {
+        shakeFrames--;
+        ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+      }
+      ctx.clearRect(-10, -10, canvasW + 20, canvasH + 20);
+
+      // Cyber grid
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.5)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < canvasW; gx += 36) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvasH); ctx.stroke();
+      }
+      for (let gy = 0; gy < canvasH; gy += 36) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvasW, gy); ctx.stroke();
+      }
+
+      if (currentStage === 0) drawStage1();
+      else if (currentStage === 1) drawStage2();
+      else if (currentStage === 2) drawStage3();
+      else if (currentStage === 3) drawStage4();
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 0.022;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Popups
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 0.9; pop.life -= 0.018;
+        if (pop.life <= 0) { popups.splice(i, 1); continue; }
+        ctx.globalAlpha = pop.life;
+        ctx.fillStyle = '#10B981';
+        ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+      animFrameId = requestAnimationFrame(draw);
+    }
+
+    function drawStage1() {
+      const shieldY = canvasH - 42;
+      const shieldW = 128;
+
+      if (stageStarted[0] && !unlocked[0]) {
+        s1SpawnTimer++;
+        if (s1SpawnTimer > 95 && s1Drops.length < 3) {
+          s1SpawnTimer = 0;
+          spawnS1Drop();
+        }
+      }
+
+      // HUD
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`HABIT CORE: ${s1Score} / ${s1Goal}`, 16, 26);
+
+      // Drops
+      for (let i = s1Drops.length - 1; i >= 0; i--) {
+        const d = s1Drops[i];
+        if (stageStarted[0] && !unlocked[0]) d.y += d.vy;
+
+        // Draw falling capsule
+        const isReinf = d.type === 'REINFORCE';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+        ctx.strokeStyle = isReinf ? '#34D399' : '#FB7185';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(d.x - 74, d.y - 16, 148, 32, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '700 10.5px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.text.slice(0, 23), d.x, d.y + 4);
+
+        // Collision with Shield
+        if (d.y + 16 >= shieldY - 8 && d.y - 16 <= shieldY + 14 && Math.abs(d.x - s1ShieldX) < shieldW * 0.62) {
+          s1Drops.splice(i, 1);
+          if (d.type === s1Polarity) {
+            s1Score++;
+            playTone(620, 0.09, 'triangle');
+            popups.push({ x: s1ShieldX, y: shieldY - 22, text: '+1', life: 1 });
+            if (s1Score >= s1Goal) unlockStage(0);
+          } else {
+            s1Score = Math.max(0, s1Score - 1);
+            shakeFrames = 10;
+            playTone(170, 0.16, 'sawtooth');
+            popups.push({ x: s1ShieldX, y: shieldY - 22, text: 'WRONG POLARITY!', life: 1 });
+          }
+          continue;
+        }
+        if (d.y > canvasH + 20) {
+          s1Drops.splice(i, 1);
+        }
+      }
+
+      // Magnetic Catcher Shield
+      const isEm = s1Polarity === 'REINFORCE';
+      ctx.fillStyle = isEm ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.28)';
+      ctx.strokeStyle = isEm ? '#10B981' : '#F43F5E';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(s1ShieldX - shieldW / 2, shieldY - 10, shieldW, 22, 11);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isEm ? '+ CATCH REINFORCE +' : '× DEFLECT PUNISH ×', s1ShieldX, shieldY + 5);
+    }
+
+    function drawStage2() {
+      const acc = getS2Accuracy();
+      const targetX = canvasW - 76;
+      const targetY = canvasH / 2;
+      const srcX = 56;
+      const srcY = canvasH / 2;
+
+      // Bias Satellites pulling beam
+      const offsetY = ((80 - s2Prisms.preMortem) + (75 - s2Prisms.baseRate) - (85 - s2Prisms.abcFilter)) * 1.1;
+      const beamEndY = Math.max(36, Math.min(canvasH - 36, targetY + offsetY));
+
+      // 3 Prisms
+      const px = [canvasW * 0.30, canvasW * 0.50, canvasW * 0.70];
+      const py = [
+        targetY - (s2Prisms.preMortem - 50) * 0.8,
+        targetY + (s2Prisms.baseRate - 50) * 0.7,
+        targetY - (s2Prisms.abcFilter - 50) * 0.7
+      ];
+
+      // Laser Beam
+      ctx.strokeStyle = acc >= 85 ? '#10B981' : '#38BDF8';
+      ctx.lineWidth = acc >= 85 ? 5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(srcX, srcY);
+      ctx.lineTo(px[0], py[0]);
+      ctx.lineTo(px[1], py[1]);
+      ctx.lineTo(px[2], py[2]);
+      ctx.lineTo(targetX, beamEndY);
+      ctx.stroke();
+
+      // Draw Prisms
+      ['Pre-Mortem', 'Base-Rate', 'ABC'].forEach((lbl, idx) => {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px[idx], py[idx] - 20);
+        ctx.lineTo(px[idx] + 18, py[idx] + 14);
+        ctx.lineTo(px[idx] - 18, py[idx] + 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl, px[idx], py[idx] + 28);
+      });
+
+      // Capital Gate Target
+      ctx.strokeStyle = acc >= 85 ? '#10B981' : '#F59E0B';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(targetX, targetY, 34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = acc >= 85 ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.15)';
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 14px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${acc}%`, targetX, targetY + 5);
+
+      if (stageStarted[1] && !unlocked[1] && acc >= 85) {
+        s2LockFrames++;
+        if (s2LockFrames > 35) unlockStage(1);
+      } else {
+        s2LockFrames = 0;
+      }
+    }
+
+    function getS3Points() {
+      const inp = { x: 46, y: canvasH * 0.5 };
+      const out = { x: canvasW - 46, y: canvasH * 0.5 };
+      const nodes = s3NodeLayout.map(n => ({
+        id: n.id,
+        x: canvasW * n.rx,
+        y: canvasH * n.ry
+      }));
+      // Shuffle visual positions deterministically so order isn't left-to-right obvious
+      const visualPos = [
+        { id: 0, x: canvasW * 0.34, y: canvasH * 0.72 },
+        { id: 1, x: canvasW * 0.32, y: canvasH * 0.26 },
+        { id: 2, x: canvasW * 0.64, y: canvasH * 0.72 },
+        { id: 3, x: canvasW * 0.66, y: canvasH * 0.26 }
+      ];
+      return { inp, out, nodes: visualPos };
+    }
+
+    function drawBezierWire(p1, p2, color, width, pulseOffset) {
+      const cx1 = p1.x + (p2.x - p1.x) * 0.5;
+      const cy1 = p1.y;
+      const cx2 = p1.x + (p2.x - p1.x) * 0.5;
+      const cy2 = p2.y;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.bezierCurveTo(cx1, cy1, cx2, cy2, p2.x, p2.y);
+      ctx.stroke();
+
+      // Traveling energy packet
+      const t = pulseOffset % 1;
+      const u = 1 - t;
+      const bx = u*u*u*p1.x + 3*u*u*t*cx1 + 3*u*t*t*cx2 + t*t*t*p2.x;
+      const by = u*u*u*p1.y + 3*u*u*t*cy1 + 3*u*t*t*cy2 + t*t*t*p2.y;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(bx, by, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawStage3() {
+      const steps = I18N[lang].stages[2].steps;
+      const { inp, out, nodes } = getS3Points();
+      s3PulseT = (s3PulseT + 0.015) % 1;
+      const isSolved = s3WiredChain.length === 4;
+
+      // Draw wired bezier conduits
+      let prevPt = inp;
+      s3WiredChain.forEach((nodeId, idx) => {
+        const targetPt = nodes.find(n => n.id === nodeId);
+        drawBezierWire(prevPt, targetPt, '#10B981', 3.5, s3PulseT + idx * 0.2);
+        prevPt = targetPt;
+      });
+      if (isSolved) {
+        drawBezierWire(prevPt, out, '#10B981', 4.5, s3PulseT);
+      } else if (s3DraggingWire) {
+        drawBezierWire(prevPt, s3HoverPos, '#38BDF8', 2.5, s3PulseT);
+      }
+
+      // Draw INPUT node
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(inp.x, inp.y, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('DEFENSE', inp.x, inp.y + 3);
+
+      // Draw OUTPUT node
+      ctx.fillStyle = isSolved ? 'rgba(16, 185, 129, 0.30)' : 'rgba(30, 41, 59, 0.6)';
+      ctx.strokeStyle = isSolved ? '#10B981' : '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(out.x, out.y, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isSolved ? '#34D399' : '#94A3B8';
+      ctx.fillText('GROWTH', out.x, out.y + 3);
+
+      // Draw 4 Unnumbered Psychological Nodes
+      nodes.forEach(n => {
+        const isWired = s3WiredChain.includes(n.id);
+        const w = Math.min(176, canvasW * 0.28);
+        const h = 48;
+        ctx.fillStyle = isWired ? 'rgba(16, 185, 129, 0.22)' : 'rgba(15, 23, 42, 0.94)';
+        ctx.strokeStyle = isWired ? '#10B981' : '#38BDF8';
+        ctx.lineWidth = isWired ? 2.5 : 1.8;
+        ctx.beginPath();
+        ctx.roundRect(n.x - w/2, n.y - h/2, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '700 10.5px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif';
+        ctx.textAlign = 'center';
+        const label = steps[n.id];
+        if (label.length > 22) {
+          const mid = label.lastIndexOf(' ', 20);
+          ctx.fillText(label.slice(0, mid > 0 ? mid : 20), n.x, n.y - 3);
+          ctx.fillText(label.slice(mid > 0 ? mid + 1 : 20), n.x, n.y + 12);
+        } else {
+          ctx.fillText(label, n.x, n.y + 4);
+        }
+      });
+
+      // HUD
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '800 11.5px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`CONDUIT WIRED: ${s3WiredChain.length} / 4 NODES`, 16, 24);
+    }
+
+    function drawStage4() {
+      const m = getS4Metrics();
+      if (stageStarted[3] && !unlocked[3]) {
+        s4Day = Math.min(90, s4Day + 0.08);
+      }
+
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '800 12px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`COLOMBO MERGER TIMELINE: DAY ${Math.floor(s4Day)} / 90`, 28, 28);
+
+      const cxList = [canvasW * 0.22, canvasW * 0.50, canvasW * 0.78];
+      const cy = canvasH * 0.54;
+      const r = Math.min(54, canvasW * 0.11);
+      const items = [
+        { label: 'CROSS-SELL', val: m.xSell, max: 30, ok: m.xSell >= 20, str: `${m.xSell}%`, tgt: '>=20%' },
+        { label: 'RETENTION', val: m.ret, max: 100, ok: m.ret >= 88, str: `${m.ret}%`, tgt: '>=88%' },
+        { label: 'PSYCH SAFETY', val: m.saf, max: 100, ok: m.saf >= 80, str: `${m.saf}%`, tgt: '>=80%' }
+      ];
+
+      items.forEach((it, idx) => {
+        const cx = cxList[idx];
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.strokeStyle = it.ok ? '#10B981' : '#F59E0B';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (it.val / it.max));
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(it.str, cx, cy + 6);
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(it.label, cx, cy + r + 22);
+        ctx.fillStyle = it.ok ? '#34D399' : '#FBBF24';
+        ctx.fillText(`Target ${it.tgt}`, cx, cy + r + 36);
+      });
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function tryConnectS3Node(pos) {
+      if (unlocked[2]) return;
+      const { nodes } = getS3Points();
+      const w = Math.min(176, canvasW * 0.28);
+      const h = 48;
+      for (const n of nodes) {
+        if (Math.abs(pos.x - n.x) <= w / 2 + 8 && Math.abs(pos.y - n.y) <= h / 2 + 8) {
+          if (s3WiredChain.includes(n.id)) return;
+          const expectedId = s3WiredChain.length;
+          if (n.id === expectedId) {
+            s3WiredChain.push(n.id);
+            playTone(440 + expectedId * 80, 0.1, 'triangle');
+            popups.push({ x: n.x, y: n.y - 26, text: 'WIRED!', life: 1 });
+            s3FeedbackMsg = '';
+            if (s3WiredChain.length === 4) {
+              s3DraggingWire = false;
+              unlockStage(2);
+            }
+          } else {
+            shakeFrames = 10;
+            playTone(170, 0.18, 'sawtooth');
+            popups.push({ x: n.x, y: n.y - 26, text: 'SHIELD BLOCKED!', life: 1 });
+            s3FeedbackMsg = I18N[lang].stages[2].hintWrong;
+          }
+          renderControls();
+          break;
+        }
+      }
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!stageStarted[currentStage]) return;
+      const pos = getCanvasCoords(e);
+      if (currentStage === 0) {
+        e.preventDefault();
+        s1ShieldX = Math.max(66, Math.min(canvasW - 66, pos.x));
+      } else if (currentStage === 2 && s3DraggingWire) {
+        e.preventDefault();
+        s3HoverPos = pos;
+        tryConnectS3Node(pos);
+      }
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      s3DraggingWire = false;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!stageStarted[currentStage]) return;
+      const pos = getCanvasCoords(e);
+
+      if (currentStage === 0) {
+        s1ShieldX = Math.max(66, Math.min(canvasW - 66, pos.x));
+        s1Polarity = s1Polarity === 'REINFORCE' ? 'DEFLECT' : 'REINFORCE';
+        playTone(s1Polarity === 'REINFORCE' ? 520 : 320, 0.06);
+        renderControls();
+      } else if (currentStage === 2) {
+        s3DraggingWire = true;
+        s3HoverPos = pos;
+        tryConnectS3Node(pos);
+      }
+    });
+
+    function renderStageBars() {
+      const t = I18N[lang];
+      const mob = document.getElementById('mobileStageBar');
+      const desk = document.getElementById('desktopStageBar');
+      mob.innerHTML = ''; desk.innerHTML = '';
+      t.stages.forEach((st, idx) => {
+        [mob, desk].forEach(container => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `stage-pill ${currentStage === idx ? 'active' : ''} ${unlocked[idx] ? 'cleared' : ''}`;
+          btn.textContent = (unlocked[idx] ? '✓ ' : '') + st.pill;
+          btn.addEventListener('click', () => {
+            currentStage = idx;
+            updateUI();
+          });
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    function renderControls() {
+      const t = I18N[lang];
+      const st = t.stages[currentStage];
+      const box = document.getElementById('uiControlsContainer');
+      box.innerHTML = '';
+
+      if (currentStage === 0) {
+        const pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = `polarity-btn ${s1Polarity === 'DEFLECT' ? 'deflect' : ''}`;
+        pBtn.textContent = s1Polarity === 'REINFORCE' ? st.btnReinforce : st.btnDeflect;
+        pBtn.addEventListener('click', () => {
+          s1Polarity = s1Polarity === 'REINFORCE' ? 'DEFLECT' : 'REINFORCE';
+          playTone(s1Polarity === 'REINFORCE' ? 520 : 320, 0.06);
+          renderControls();
+        });
+        box.appendChild(pBtn);
+      } else if (currentStage === 1) {
+        Object.keys(st.sliders).forEach(key => {
+          const row = document.createElement('div');
+          row.className = 'slider-row';
+          const lbl = document.createElement('div');
+          lbl.className = 'slider-label';
+          lbl.innerHTML = `<span>${st.sliders[key]}</span><span style="color:#10b981;">${s2Prisms[key]}%</span>`;
+          const inp = document.createElement('input');
+          inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.value = s2Prisms[key];
+          inp.addEventListener('input', (e) => {
+            s2Prisms[key] = Number(e.target.value);
+            lbl.querySelector('span:last-child').textContent = `${s2Prisms[key]}%`;
+          });
+          row.appendChild(lbl); row.appendChild(inp); box.appendChild(row);
+        });
+      } else if (currentStage === 2) {
+        const isSolved = s3WiredChain.length === 4;
+        const pill = document.createElement('div');
+        pill.className = 'feedback-pill';
+        pill.textContent = isSolved ? st.hintRight : (s3FeedbackMsg || (lang === 'en' ? 'Drag from DEFENSE or tap the next psychological node in sequence.' : 'ආරක්ෂක නෝඩයේ සිට ඊළඟ නෝඩය වෙත අඳින්න හෝ තට්ටු කරන්න.'));
+        box.appendChild(pill);
+        const rst = document.createElement('button');
+        rst.type = 'button';
+        rst.className = 'pill-btn';
+        rst.textContent = lang === 'en' ? '↺ Reset Wires' : '↺ රැහැන් යළි සකසන්න';
+        rst.addEventListener('click', () => {
+          s3WiredChain = [];
+          s3FeedbackMsg = '';
+          renderControls();
+        });
+        box.appendChild(rst);
+      } else if (currentStage === 3) {
+        const grid = document.createElement('div');
+        grid.className = 'action-grid';
+        st.actions.forEach(act => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `action-btn ${s4SelectedActions.includes(act.id) ? 'selected' : ''}`;
+          btn.textContent = act.label;
+          btn.addEventListener('click', () => {
+            if (s4SelectedActions.includes(act.id)) {
+              s4SelectedActions = s4SelectedActions.filter(x => x !== act.id);
+            } else if (s4SelectedActions.length < 3) {
+              s4SelectedActions.push(act.id);
+            }
+            playTone(440, 0.06);
+            const m = getS4Metrics();
+            if (m.xSell >= 20 && m.ret >= 88 && m.saf >= 80) unlockStage(3);
+            renderControls();
+          });
+          grid.appendChild(btn);
+        });
+        box.appendChild(grid);
+      }
+    }
+
+    function updateUI() {
+      const t = I18N[lang];
+      const st = t.stages[currentStage];
+      document.body.className = lang === 'si' ? 'lang-si' : '';
+      document.getElementById('uiBrandBadge').textContent = t.brand;
+      document.getElementById('uiModuleCode').textContent = t.moduleCode;
+      document.getElementById('uiMissionTitle').textContent = t.missionTitle;
+      document.getElementById('uiMissionText').textContent = st.mission;
+      document.getElementById('uiControlsTitle').textContent = t.controlsTitle;
+      document.getElementById('uiVaultTitle').textContent = `${t.vaultTitle}: ${st.title}`;
+      document.getElementById('uiFooterText').textContent = t.footer;
+      document.getElementById('uiXpText').textContent = `XP: ${totalXP}`;
+
+      const clearedCount = unlocked.filter(Boolean).length;
+      const mBtn = document.getElementById('btnMastery');
+      mBtn.textContent = `🏆 ${clearedCount}/4`;
+      mBtn.className = `pill-btn ${clearedCount === 4 ? 'badge-btn-unlocked' : ''}`;
+
+      const overlay = document.getElementById('startOverlay');
+      if (stageStarted[currentStage]) overlay.classList.add('hidden');
+      else overlay.classList.remove('hidden');
+      document.getElementById('overlayTag').textContent = st.tag;
+      document.getElementById('overlayTitle').textContent = st.title;
+      document.getElementById('overlayDesc').textContent = st.desc;
+      document.getElementById('btnStartActivity').textContent = t.startBtn;
+
+      const vCard = document.getElementById('vaultCard');
+      const vStatus = document.getElementById('uiVaultStatus');
+      const vBody = document.getElementById('uiVaultBody');
+      if (unlocked[currentStage]) {
+        vCard.classList.add('unlocked');
+        vStatus.className = 'vault-tag';
+        vStatus.textContent = t.unlocked;
+      } else {
+        vCard.classList.remove('unlocked');
+        vStatus.className = 'vault-tag locked';
+        vStatus.textContent = t.locked;
+      }
+      vBody.className = `vault-body ${vaultOpen[currentStage] ? 'open' : ''}`;
+      vBody.innerHTML = unlocked[currentStage]
+        ? `<p>${st.vault.takeaway}</p><p style="color:#34d399;font-weight:700;">${st.vault.example}</p>`
+        : `<p style="color:#64748b;">${lang === 'en' ? 'Complete this mini-game to unlock the Theory Vault.' : 'න්‍යාය සුරක්ෂිතාගාරය විවෘත කිරීමට මෙම ක්‍රීඩාව සම්පූර්ණ කරන්න.'}</p>`;
+
+      document.getElementById('modalTitle').textContent = t.modalTitle;
+      document.getElementById('modalDesc').textContent = t.modalDesc;
+      document.getElementById('modalSignoff').textContent = t.modalSignoff;
+      document.getElementById('btnPrintBadge').textContent = t.savePdf;
+      document.getElementById('btnCloseModal').textContent = t.close;
+      document.getElementById('studentNameInput').placeholder = t.namePlaceholder;
+
+      renderStageBars();
+      renderControls();
+    }
+
+    document.getElementById('btnStartActivity').addEventListener('click', () => {
+      stageStarted[currentStage] = true;
+      playTone(440, 0.08);
+      if (currentStage === 0) initStage1();
+      updateUI();
+    });
+    document.getElementById('btnVaultToggle').addEventListener('click', () => {
+      vaultOpen[currentStage] = !vaultOpen[currentStage];
+      updateUI();
+    });
+    document.getElementById('btnLangEn').addEventListener('click', () => {
+      lang = 'en';
+      document.getElementById('btnLangEn').classList.add('active');
+      document.getElementById('btnLangSi').classList.remove('active');
+      initStage1();
+      updateUI();
+    });
+    document.getElementById('btnLangSi').addEventListener('click', () => {
+      lang = 'si';
+      document.getElementById('btnLangSi').classList.add('active');
+      document.getElementById('btnLangEn').classList.remove('active');
+      initStage1();
+      updateUI();
+    });
+    document.getElementById('btnSound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSound').textContent = soundEnabled ? '🔊 SFX' : '🔇 MUTE';
+    });
+    document.getElementById('btnMastery').addEventListener('click', () => {
+      document.getElementById('masteryModal').classList.add('open');
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      document.getElementById('masteryModal').classList.remove('open');
+    });
+    document.getElementById('studentNameInput').addEventListener('input', (e) => {
+      document.getElementById('certStudentDisplay').textContent = e.target.value.trim();
+    });
+    document.getElementById('btnPrintBadge').addEventListener('click', () => window.print());
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = () => {
+      resizeCanvas();
+      updateUI();
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      draw();
+    };
+  </script>
+</body>
+</html>
